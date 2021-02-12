@@ -12,7 +12,70 @@ const arAgents = [
 ]
 
 //initialize the reviews array as an empty array
-let arReviews = [];
+arReviews = [];
+
+
+/**************************************************************
+ * Generic function to get and return reviews using async/await
+ **************************************************************/
+const getZillowReviews = async (agentEmail) => {
+     //console.log('getting reviews for ', agentEmail);
+     const url = 'https://www.zillow.com/webservice/ProReviews.htm?zws-id=X1-ZWz18sbviwynt7_7aoby&email=' + agentEmail + '&output=json&count=10';
+     const request = await fetch(url);
+     const responseData = await request.json();
+
+     let retVal = [];
+     if (responseData.message.code == "0") {
+          retVal = responseData.response.results.proReviews.review;
+     }
+
+     return retVal;
+}
+
+
+/**************************************************************
+ * The main function to loop over agents and hit the API for each
+ **************************************************************/
+const getAllAgents = async () => {
+	/**********************************************
+	 * Loop over the agents array
+	 * Hit the API to get results for each agent
+	 **********************************************/
+	for(let i = 0; i < arAgents.length; i++) {
+	    //console.log('agent email: ', arAgents[i]);
+	    // call the function to hit the API
+	    await getZillowReviews( arAgents[i] ).then(reviewData => {
+			console.log('reviews for ' + arAgents[i], reviewData);
+	        arReviews.push(...reviewData);
+	    });
+	
+	}
+	
+	console.log('arReviews LENGTH:', arReviews);
+	console.log('arReviews Shuffled:', shuffleArray(arReviews));
+	console.log('arReviews Shuffled AGain:', shuffleArray(arReviews));
+	
+}
+
+
+
+/************************
+Call the main function 
+*************************/
+getAllAgents();
+
+arTEST = [1,2,3,4,5,6];
+console.log('TEST ARRAY------->', arTEST);
+shuffleArray(arTEST);
+console.log('TEST ARRAY------->', arTEST);
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
 
 /***************************************
  * error handling function for the fetch
@@ -44,40 +107,6 @@ fetchPromise
 });
 */
 
-
-/**************************************************************
- * Generic function to get and return reviews using async/await
- **************************************************************/
-const getZillowReviews = async (agentEmail) => {
-     console.log('getting reviews for ', agentEmail);
-     const url = 'https://www.zillow.com/webservice/ProReviews.htm?zws-id=X1-ZWz18sbviwynt7_7aoby&email=' + agentEmail + '&output=json&count=10';
-     const request = await fetch(url);
-     const responseData = await request.json();
-
-     let retVal = [];
-     if (responseData.message.code == "0") {
-          retVal = responseData.response.results.proReviews.review;
-     }
-
-     return retVal;
-}
-
-
-
-/**********************************************
- * Loop over the agents array
- * Hit the API to get results for each agent
- **********************************************/
-for(let i = 0; i < arAgents.length; i++) {
-    console.log('agent email: ', arAgents[i]);
-    // call the function to hit the API
-    getZillowReviews('judi@gablerrealtyny.com').then(reviewData => {
-        arReviews.push.apply(arReviews, reviewData);
-    });
-
-}
-
-console.log('arReviews:', arReviews);
 
 /*
 // call the function
