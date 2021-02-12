@@ -1,0 +1,13 @@
+.zillowContainer .reviewBody {
+	padding: 1em;
+	border: 1px solid black;
+	
+}
+
+.zillowContainer .reviewFooter {
+	margin-bottom: 1em;
+}
+
+.reviewList {
+	border: 1px solid red;
+}

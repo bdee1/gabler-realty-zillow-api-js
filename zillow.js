@@ -1,6 +1,3 @@
-
-const zillowURL = 'https://www.zillow.com/webservice/ProReviews.htm?zws-id=X1-ZWz18sbviwynt7_7aoby&email=judi@gablerrealtyny.com&output=json&count=10';
-
 const arAgents = [
     'Christie@GablerRealtyNY.com',
     'John@GablerRealtyNY.com',
@@ -11,17 +8,50 @@ const arAgents = [
     'Gary@GablerRealtyNY.com'
 ]
 
+/*******************************
+How many total reviews to pull
+*******************************/
+const reviewCount = 4;
+
+
+/************************************
+Set up the API URL parts
+*************************************/
+const baseURL = 'https://www.zillow.com/webservice/ProReviews.htm';
+//let zwsid = 'X1-ZWz18sbviwynt7_7aoby'; //this is the id for judi
+const zwsid = 'X1-ZWz1i79kkjm4uj_13bwv'; //this is the id for Blair
+const zoutput = 'json';
+
 //initialize the reviews array as an empty array
 arReviews = [];
+
+
+/***************************************
+Set up the DOM elements
+****************************************/
+//create the new container div element
+var targetContainer = document.createElement("div");
+//get the reference to the script tag
+var scriptElement = document.querySelector('#zReviewScript');
+//add a class and content to the net container div
+targetContainer.classList.add("zReviewContainer");
+
+var targetList = document.createElement('ul');
+targetList.classList.add("reviewList");
+targetContainer.appendChild(targetList);
+//add the container div eo the DOM
+scriptElement.before(targetContainer);
+
 
 
 /**************************************************************
  * Generic function to get and return reviews using async/await
  **************************************************************/
-const getZillowReviews = async (agentEmail) => {
+const apiCall = async (agentEmail) => {
      //console.log('getting reviews for ', agentEmail);
-     const url = 'https://www.zillow.com/webservice/ProReviews.htm?zws-id=X1-ZWz18sbviwynt7_7aoby&email=' + agentEmail + '&output=json&count=10';
-     const request = await fetch(url);
+	 const apiURL = baseURL + '?zws-id=' + zwsid + '&email=' + agentEmail + '&output=' + zoutput + '&count=10';
+	 
+     const request = await fetch(apiURL);
      const responseData = await request.json();
 
      let retVal = [];
@@ -41,21 +71,41 @@ const getAllAgents = async () => {
 	 * Loop over the agents array
 	 * Hit the API to get results for each agent
 	 **********************************************/
-	for(let i = 0; i < arAgents.length; i++) {
+	 for(let i = 0; i < arAgents.length; i++) {
 	    //console.log('agent email: ', arAgents[i]);
 	    // call the function to hit the API
-	    await getZillowReviews( arAgents[i] ).then(reviewData => {
-			console.log('reviews for ' + arAgents[i], reviewData);
+	    await apiCall( arAgents[i] ).then(reviewData => {
+			//console.log('reviews for ' + arAgents[i], reviewData);
 	        arReviews.push(...reviewData);
 	    });
 	
 	}
 	
-	console.log('arReviews LENGTH:', arReviews);
-	console.log('arReviews Shuffled:', shuffleArray(arReviews));
-	console.log('arReviews Shuffled AGain:', shuffleArray(arReviews));
+	//console.log('arReviews ORIGINAL:');
+	//console.log(arReviews);
+	
+	//////////////////////////////
+	// Shuffle the array order
+	/////////////////////////////
+	shuffleArray(arReviews);
+	
+	
+	/*************************************************
+	Loop over the results array
+	But only up to the reviewCount which 
+	is the total number of reviews we want to pull
+	**************************************************/
+	for(let i = 0; i < reviewCount; i++) {
+		const li = document.createElement('li');
+		li.innerhtml = arReviews[i].description;
+		li.innerHTML = li.innerHTML + '<br/>' + arReviews[i].reviewer;
+		targetList.appendChild(li);
+	}
+	//targetContainer.innerHTML = arReviews[0].description;
+
 	
 }
+
 
 
 
@@ -64,10 +114,12 @@ Call the main function
 *************************/
 getAllAgents();
 
+/*
 arTEST = [1,2,3,4,5,6];
 console.log('TEST ARRAY------->', arTEST);
 shuffleArray(arTEST);
 console.log('TEST ARRAY------->', arTEST);
+*/
 
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
